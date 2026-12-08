@@ -1,0 +1,385 @@
+ * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #111827;
+            font-family: 'Press Start 2P', monospace;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            color: #ffffff;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+            max-height: 82dvh;
+            background-color: #5c94fc;
+            border: 4px solid #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* HUD Retrô */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            text-shadow: 2px 2px 0px #000000;
+            font-size: clamp(9px, 1.8vw, 15px);
+            line-height: 1.4;
+            z-index: 10;
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Telas de Sobreposição */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.84);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px 14px;
+            z-index: 20;
+            backdrop-filter: blur(3px);
+            overflow-y: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .title-banner {
+            background: #c84c0c;
+            border: 3px solid #fcbcb0;
+            box-shadow: 0 5px 0 #000000;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .title-banner h1 {
+            color: #fcbcb0;
+            font-size: clamp(12px, 2.5vw, 22px);
+            text-shadow: 2px 2px 0 #000000;
+            margin: 0;
+        }
+
+        /* Grid de Seleção de 6 Personagens */
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 6px;
+            width: 100%;
+            max-width: 780px;
+            margin: 6px 0 8px 0;
+        }
+
+        @media (max-width: 680px) {
+            .char-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                max-width: 390px;
+                gap: 6px;
+            }
+        }
+
+        .char-card {
+            position: relative;
+            background: rgba(30, 41, 59, 0.92);
+            border: 3px solid #475569;
+            border-radius: 10px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.12s, background 0.12s;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        .char-card:hover {
+            transform: translateY(-2px);
+            border-color: #94a3b8;
+        }
+
+        .char-card.selected-p1 {
+            border-color: #facc15;
+            background: rgba(234, 179, 8, 0.25);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.6), 0 4px 0 #000;
+            transform: translateY(-2px);
+        }
+
+        .badge-p1 {
+            position: absolute;
+            top: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #facc15;
+            color: #000;
+            font-size: 7px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #000;
+            font-weight: bold;
+        }
+
+        .char-preview-canvas {
+            width: 40px;
+            height: 48px;
+            image-rendering: pixelated;
+            margin-bottom: 4px;
+        }
+
+        .char-name {
+            font-size: clamp(6px, 1vw, 8px);
+            color: #f8fafc;
+            text-shadow: 1px 1px 0 #000;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .char-card.selected-p1 .char-name {
+            color: #facc15;
+        }
+
+        /* Botões Estilizados */
+        .retro-btn {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(9px, 1.6vw, 13px);
+            cursor: pointer;
+            box-shadow: 0 5px 0 #000000, 0 8px 16px rgba(0, 0, 0, 0.5);
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin-top: 6px;
+        }
+
+        .retro-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .retro-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #000000;
+        }
+
+        .retro-btn-secondary {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .retro-btn-green {
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+        }
+
+        /* Modal Personalizar Personagem */
+        .modal-box {
+            background: #1e293b;
+            border: 4px solid #facc15;
+            border-radius: 12px;
+            padding: 14px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .custom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 9px;
+        }
+
+        .custom-input {
+            background: #0f172a;
+            border: 2px solid #64748b;
+            border-radius: 6px;
+            color: #facc15;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 6px 8px;
+            width: 170px;
+            text-transform: uppercase;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .swatch-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            border: 2px solid #fff;
+            cursor: pointer;
+        }
+
+        .swatch.active {
+            outline: 3px solid #facc15;
+            transform: scale(1.12);
+        }
+
+        /* Botão de Som */
+        #mute-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            color: #ffffff;
+            padding: 5px 7px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Controles Virtuais para Celular / Tablet */
+        #mobile-controls {
+            display: none;
+            width: 100%;
+            max-width: 960px;
+            padding: 8px 14px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 860px), (pointer: coarse) {
+            #mobile-controls {
+                display: flex;
+            }
+            #desktop-hint {
+                display: none;
+            }
+        }
+
+        /* Modo Horizontal (Paisagem) em Celular e Tablet: Tela Cheia + Controles nos Cantos */
+        @media (orientation: landscape) and (max-height: 600px) {
+            body {
+                justify-content: center;
+                padding: 0;
+            }
+            #game-wrapper {
+                max-width: 100vw;
+                max-height: 100dvh;
+                height: 100dvh;
+                border: none;
+                border-radius: 0;
+            }
+            #mobile-controls {
+                position: fixed;
+                bottom: 10px;
+                left: 0;
+                right: 0;
+                max-width: 100%;
+                padding: 0 18px;
+                margin-top: 0;
+                z-index: 25;
+                pointer-events: none;
+            }
+            .touch-pad {
+                pointer-events: auto;
+            }
+            .touch-btn {
+                width: 54px;
+                height: 54px;
+                opacity: 0.72;
+                backdrop-filter: blur(2px);
+            }
+            .touch-btn:active, .touch-btn.pressed {
+                opacity: 0.98;
+            }
+        }
+
+        .touch-pad {
+            display: flex;
+            gap: 12px;
+        }
+
+        .touch-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+            border: 3px solid #9ca3af;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 0 #000000;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .touch-btn:active, .touch-btn.pressed {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #000000;
+            background: #4b5563;
+            border-color: #facc15;
+        }
+
+        .touch-btn-action {
+            background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+            border-color: #fca5a5;
+            font-size: 11px;
+        }
+
+        .touch-btn-run {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border-color: #fde68a;
+            font-size: 11px;
+        }
+ 

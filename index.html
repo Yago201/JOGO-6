@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrapper">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD Superior -->
+        <div id="hud">
+            <div class="hud-item">
+                <span id="hud-char-name" class="text-yellow-300">YAGO</span>
+                <span id="hud-score">000000</span>
+            </div>
+            <div class="hud-item">
+                <span>MOEDAS</span>
+                <span id="hud-coins">x00</span>
+            </div>
+            <div class="hud-item">
+                <span>MUNDO</span>
+                <span>1-1</span>
+            </div>
+            <div class="hud-item" style="margin-right: 40px;">
+                <span>TEMPO</span>
+                <span id="hud-time">400</span>
+            </div>
+        </div>
+
+        <button id="mute-btn" title="Alternar Som">SOM: ON</button>
+
+        <!-- Tela Inicial com Seletor de 6 Personagens -->
+        <div id="start-screen" class="overlay">
+            <div class="title-banner">
+                <h1>6 Irmãos</h1>
+            </div>
+            <p class="text-[8px] sm:text-[10px] text-yellow-300 mb-1">ESCOLHA SEU PERSONAGEM:</p>
+
+            <div class="char-grid" id="char-grid"></div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 my-1">
+                <button id="open-custom-btn" class="retro-btn retro-btn-green !mt-0 !py-1.5 !px-3 !text-[8px] sm:!text-[9px]">
+                    ✏️ EDITAR YAGO
+                </button>
+            </div>
+
+            <div id="desktop-hint" class="text-[8px] text-gray-300 leading-relaxed mb-1">
+                SETAS / WASD: MOVER &bull; ESPAÇO / W: PULAR &bull; SHIFT: CORRER
+            </div>
+
+            <button id="start-btn" class="retro-btn">INICIAR JOGO</button>
+        </div>
+
+        <!-- Modal Personalizar Personagem -->
+        <div id="custom-modal" class="overlay hidden">
+            <div class="modal-box">
+                <h2 id="modal-editor-title" class="text-yellow-400 text-xs sm:text-sm text-center">EDITAR PERSONAGEM</h2>
+
+                <div class="flex items-center justify-center gap-4 bg-gray-900 p-2 rounded-lg border border-gray-700">
+                    <canvas id="friend-editor-preview" width="40" height="48" style="width:60px;height:72px;image-rendering:pixelated;"></canvas>
+                    <div class="text-[8px] text-gray-300 leading-relaxed text-left">
+                        EDITE O NOME, AS CORES<br>
+                        E OS ÓCULOS DO PERSONAGEM!
+                    </div>
+                </div>
+
+                <div class="custom-row">
+                    <span>NOME:</span>
+                    <input id="friend-name-input" type="text" maxlength="14" value="YAGO" class="custom-input">
+                </div>
+
+                <div class="custom-row">
+                    <span>CAMISA:</span>
+                    <div class="swatch-group" id="shirt-palette"></div>
+                </div>
+
+                <div class="custom-row">
+                    <span>CALÇA:</span>
+                    <div class="swatch-group" id="pants-palette"></div>
+                </div>
+
+                <div class="custom-row">
+                    <span>PELE:</span>
+                    <div class="swatch-group" id="skin-palette"></div>
+                </div>
+
+                <div class="custom-row">
+                    <span>ÓCULOS:</span>
+                    <button id="toggle-glasses-btn" class="retro-btn retro-btn-secondary !mt-0 !py-1 !px-3 !text-[8px]">NÃO</button>
+                </div>
+
+                <div class="flex justify-center gap-2 mt-1">
+                    <button id="save-friend-btn" class="retro-btn retro-btn-green !mt-0 !py-2 !px-3 !text-[8px] sm:!text-[9px]">SALVAR</button>
+                    <button id="reset-char-btn" class="retro-btn retro-btn-secondary !mt-0 !py-2 !px-3 !text-[8px] sm:!text-[9px]">PADRÃO</button>
+                    <button id="close-custom-btn" class="retro-btn !mt-0 !py-2 !px-3 !text-[8px] sm:!text-[9px]">VOLTAR</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Game Over -->
+        <div id="gameover-screen" class="overlay hidden">
+            <h2 class="text-red-500 text-xl sm:text-3xl mb-4" style="text-shadow: 3px 3px 0 #000;">FIM DE JOGO</h2>
+            <p id="gameover-score" class="text-xs sm:text-sm text-yellow-300 mb-4">PONTUAÇÃO: 000000</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="restart-btn" class="retro-btn">JOGAR NOVAMENTE</button>
+                <button id="gameover-char-btn" class="retro-btn retro-btn-secondary">TROCAR PERSONAGEM</button>
+            </div>
+        </div>
+
+        <!-- Tela de Vitória -->
+        <div id="victory-screen" class="overlay hidden">
+            <h2 class="text-yellow-400 text-lg sm:text-2xl mb-3" style="text-shadow: 3px 3px 0 #000;">FASE CONCLUÍDA!</h2>
+            <p id="victory-char-msg" class="text-[10px] sm:text-xs text-green-400 mb-3">MARIO CHEGOU AO CASTELO!</p>
+            <p id="victory-score" class="text-xs sm:text-sm text-white mb-4">PONTUAÇÃO FINAL: 000000</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="play-again-btn" class="retro-btn">JOGAR NOVAMENTE</button>
+                <button id="victory-char-btn" class="retro-btn retro-btn-secondary">TROCAR PERSONAGEM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles Virtuais para Celular e Tablet (Multi-Toque) -->
+    <div id="mobile-controls">
+        <div class="touch-pad">
+            <button class="touch-btn" id="btn-left" aria-label="Esquerda">&larr;</button>
+            <button class="touch-btn" id="btn-right" aria-label="Direita">&rarr;</button>
+        </div>
+        <div class="touch-pad">
+            <button class="touch-btn touch-btn-run" id="btn-run" aria-label="Correr">CORRER</button>
+            <button class="touch-btn touch-btn-action" id="btn-jump" aria-label="Pular">PULO</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
